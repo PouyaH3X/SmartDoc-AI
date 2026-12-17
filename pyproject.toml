@@ -1,0 +1,59 @@
+[project]
+name = "smartdoc-ai"
+version = "0.1.0"
+description = "AI-powered document analysis platform"
+readme = "README.md"
+authors = [
+    { name = "PouyaH3X", email = "darkblue1383@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "pillow>=13.0.0",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.0",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.57.0",
+]
+
+[project.scripts]
+smartdoc = "smartdoc_ai.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra"
+
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
