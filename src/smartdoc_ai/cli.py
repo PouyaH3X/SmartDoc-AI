@@ -9,6 +9,11 @@ from smartdoc_ai.application.use_cases.ingest_document import (
     IngestDocument,
 )
 
+from smartdoc_ai.bootstrap import (
+    build_ingestion_use_case,
+    build_document_repository,
+)
+
 
 class Parser:
 
@@ -128,15 +133,25 @@ class Parser:
 
         return 0
 
-    def handle_documents(
-        self,
-        args: argparse.Namespace,
-    ) -> int:
-
+    def handle_documents(self, args: argparse.Namespace) -> None:
         if args.documents_command == "list":
-            print("Document listing will be implemented later.")
 
-        return 0
+            repository = build_document_repository()
+            documents = repository.list_all()
+
+            if not documents:
+                print("No documents found.")
+                return
+
+            print("\nRegistered Documents:\n")
+
+            for document in documents:
+
+                print(f"ID: {document.id}")
+                print(f"Filename: {document.filename}")
+                print(f"SHA256: {document.sha256}")
+                print(f"Stored at: {document.storage_path}")
+                print("-" * 50)
 
 
 def main() -> int:
