@@ -5,8 +5,12 @@ from smartdoc_ai.application.use_cases.ingest_document import (
     IngestDocument,
 )
 
-from smartdoc_ai.infrastructure.persistence.memory_repository import (
-    InMemoryDocumentRepository,
+from smartdoc_ai.application.ports.document_repository import (
+    DocumentRepository,
+)
+
+from smartdoc_ai.infrastructure.persistence.sqlite_repository import (
+    SQLiteDocumentRepository,
 )
 
 from smartdoc_ai.infrastructure.storage.local_storage import (
@@ -14,19 +18,22 @@ from smartdoc_ai.infrastructure.storage.local_storage import (
 )
 
 
+def build_document_repository() -> DocumentRepository:
+
+    return SQLiteDocumentRepository(
+        db_path=Path("data/smartdoc.db")
+    )
+
+
 def build_ingestion_use_case() -> IngestDocument:
 
-    # Create repository
-    repository = InMemoryDocumentRepository()
+    repository = build_document_repository()
 
-    # Create storage
     storage = LocalStorage(
         storage_dir=Path("data/uploads")
     )
 
-    ingestion = IngestDocument(
+    return IngestDocument(
         repository=repository,
         storage=storage,
     )
-
-    return ingestion
