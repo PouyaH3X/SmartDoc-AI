@@ -17,10 +17,11 @@ build/
 htmlcov/
 
 # Data
-data/*
+data/
 !data/**/
 !data/**/.gitkeep
 *.db
+sample_documents/
 
 # Logs
 *.log
