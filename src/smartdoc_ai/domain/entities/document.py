@@ -10,6 +10,7 @@ class Document:
     source_path: Path
     size_bytes: int
     sha256: str
+    storage_path: Path | None = None
     created_at: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc)
     )
