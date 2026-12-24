@@ -1,38 +1,63 @@
-from pathlib import Path
+
+import pytest
 
 from smartdoc_ai.application.use_cases.ingest_document import (
     IngestDocument,
 )
+
+from smartdoc_ai.domain.exceptions import DuplicateDocumentError
+
 from smartdoc_ai.infrastructure.persistence.memory_repository import (
     InMemoryDocumentRepository,
 )
-from smartdoc_ai.infrastructure.storage.local_storage import LocalStorage
 
-
-repository = InMemoryDocumentRepository()
-
-storage = LocalStorage(
-    Path("data/uploads")
+from smartdoc_ai.infrastructure.storage.local_storage import (
+    LocalStorage,
 )
 
-ingestion = IngestDocument(
-    repository=repository,
-    storage=storage,
-)
 
-document = ingestion.execute(
-    Path("sample_documents/test.txt")
-)
+@pytest.fixture
+def ingestion_service(tmp_path):
 
-print("Document registered successfully!")
-print("ID:", document.id)
-print("Filename:", document.filename)
-print("SHA256:", document.sha256)
-print("Stored at:", document.storage_path)
+    repository = InMemoryDocumentRepository()
 
-print("Total documents:", len(repository.list_all()))
+    storage = LocalStorage(
+        tmp_path / "uploads"
+    )
+
+    return IngestDocument(
+        repository=repository,
+        storage=storage,
+    ), repository
 
 
-ingestion.execute(
-    Path("sample_documents/test.txt")
-)
+def test_document_ingestion(ingestion_service, tmp_path):
+
+    ingestion, repository = ingestion_service
+
+    source = tmp_path / "test.txt"
+    source.write_text("Hello SmartDoc AI", encoding="utf-8")
+
+    document = ingestion.execute(source)
+
+    assert document.storage_path is not None
+    assert document.storage_path.is_file()
+
+    assert document.storage_path.read_bytes() == source.read_bytes()
+
+    assert repository.get_by_hash(document.sha256) == document
+
+
+def test_duplicate_document_is_rejected(ingestion_service, tmp_path):
+
+    ingestion, repository = ingestion_service
+
+    source = tmp_path / "test.txt"
+    source.write_text("Hello SmartDoc AI", encoding="utf-8")
+
+    first_document = ingestion.execute(source)
+
+    with pytest.raises(DuplicateDocumentError):
+        ingestion.execute(source)
+
+    assert len(repository.list_all()) == 1
